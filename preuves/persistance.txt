@@ -1,0 +1,15 @@
+=== Avant : donnee presente ===
+[{"id":1,"nom":"Alice Martin-Dupont","email":"alice.dupont@universite.ma"}]
+HTTP 200
+
+=== Arret SANS suppression du volume : docker compose down ===
+
+=== Redemarrage : docker compose up -d ===
+
+=== Apres redemarrage : la donnee est toujours presente ===
+[{"id":1,"nom":"Alice Martin-Dupont","email":"alice.dupont@universite.ma"}]
+HTTP 200
+
+=== Volume nomme conserve ===
+DRIVER    VOLUME NAME
+local     tp5-gestion-etudiants_donnees_postgres

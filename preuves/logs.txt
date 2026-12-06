@@ -1,0 +1,52 @@
+db-1   | 
+db-1   | PostgreSQL Database directory appears to contain a database; Skipping initialization
+db-1   | 
+db-1   | 2026-12-06 21:01:51.972 UTC [1] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+db-1   | 2026-12-06 21:01:51.972 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+db-1   | 2026-12-06 21:01:51.972 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+db-1   | 2026-12-06 21:01:51.976 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+db-1   | 2026-12-06 21:01:51.983 UTC [30] LOG:  database system was shut down at 2026-12-06 21:01:50 UTC
+db-1   | 2026-12-06 21:01:51.991 UTC [1] LOG:  database system is ready to accept connections
+web-1  | 
+web-1  |   .   ____          _            __ _ _
+web-1  |  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+web-1  | ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+web-1  |  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+web-1  |   '  |____| .__|_| |_|_| |_\__, | / / / /
+web-1  |  =========|_|==============|___/=/_/_/_/
+web-1  | 
+web-1  |  :: Spring Boot ::                (v3.5.3)
+web-1  | 
+web-1  | 2026-12-06T21:02:06.187Z  INFO 1 --- [gestion-etudiants] [           main] c.u.gestion.GestionEtudiantsApplication  : Starting GestionEtudiantsApplication v1.0.0 using Java 21.0.13.1 with PID 1 (/app/app.jar started by appuser in /app)
+web-1  | 2026-12-06T21:02:06.199Z  INFO 1 --- [gestion-etudiants] [           main] c.u.gestion.GestionEtudiantsApplication  : No active profile set, falling back to 1 default profile: "default"
+web-1  | 2026-12-06T21:02:10.172Z  INFO 1 --- [gestion-etudiants] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+web-1  | 2026-12-06T21:02:10.347Z  INFO 1 --- [gestion-etudiants] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 145 ms. Found 1 JPA repository interface.
+web-1  | 2026-12-06T21:02:12.350Z  INFO 1 --- [gestion-etudiants] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+web-1  | 2026-12-06T21:02:12.407Z  INFO 1 --- [gestion-etudiants] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+web-1  | 2026-12-06T21:02:12.407Z  INFO 1 --- [gestion-etudiants] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.42]
+web-1  | 2026-12-06T21:02:12.504Z  INFO 1 --- [gestion-etudiants] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+web-1  | 2026-12-06T21:02:12.508Z  INFO 1 --- [gestion-etudiants] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 6073 ms
+web-1  | 2026-12-06T21:02:13.354Z  INFO 1 --- [gestion-etudiants] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+web-1  | 2026-12-06T21:02:13.630Z  INFO 1 --- [gestion-etudiants] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.18.Final
+web-1  | 2026-12-06T21:02:13.757Z  INFO 1 --- [gestion-etudiants] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+web-1  | 2026-12-06T21:02:14.750Z  INFO 1 --- [gestion-etudiants] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+web-1  | 2026-12-06T21:02:14.840Z  INFO 1 --- [gestion-etudiants] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+web-1  | 2026-12-06T21:02:15.416Z  INFO 1 --- [gestion-etudiants] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@61ad30f6
+web-1  | 2026-12-06T21:02:15.422Z  INFO 1 --- [gestion-etudiants] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+web-1  | 2026-12-06T21:02:15.658Z  INFO 1 --- [gestion-etudiants] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+web-1  | 	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+web-1  | 	Database driver: undefined/unknown
+web-1  | 	Database version: 16.16
+web-1  | 	Autocommit mode: undefined/unknown
+web-1  | 	Isolation level: undefined/unknown
+web-1  | 	Minimum pool size: undefined/unknown
+web-1  | 	Maximum pool size: undefined/unknown
+web-1  | 2026-12-06T21:02:18.398Z  INFO 1 --- [gestion-etudiants] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+web-1  | 2026-12-06T21:02:18.583Z  INFO 1 --- [gestion-etudiants] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+web-1  | 2026-12-06T21:02:19.353Z  WARN 1 --- [gestion-etudiants] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+web-1  | 2026-12-06T21:02:20.694Z  INFO 1 --- [gestion-etudiants] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+web-1  | 2026-12-06T21:02:20.919Z  INFO 1 --- [gestion-etudiants] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+web-1  | 2026-12-06T21:02:20.970Z  INFO 1 --- [gestion-etudiants] [           main] c.u.gestion.GestionEtudiantsApplication  : Started GestionEtudiantsApplication in 17.976 seconds (process running for 22.416)
+web-1  | 2026-12-06T21:02:21.158Z  INFO 1 --- [gestion-etudiants] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+web-1  | 2026-12-06T21:02:21.159Z  INFO 1 --- [gestion-etudiants] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+web-1  | 2026-12-06T21:02:21.169Z  INFO 1 --- [gestion-etudiants] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 7 ms

@@ -1,0 +1,193 @@
+# Atelier 5 — Gestion des étudiants avec Spring Boot, PostgreSQL et Docker Compose
+
+Application REST de gestion des étudiants (CRUD complet) conteneurisée avec un
+`Dockerfile` multi-stage et orchestrée avec Docker Compose.
+
+## 1. Architecture
+
+```
+Navigateur / curl
+      │  HTTP 127.0.0.1:8081
+      ▼
+┌──────────────────────────────┐        réseau interne        ┌────────────────────────┐
+│ Conteneur web                │ ───────────────────────────► │ Conteneur db           │
+│ Spring Boot 3.5 + Java 21    │   jdbc:postgresql://db:5432  │ PostgreSQL 16 (alpine) │
+│ port interne 8080            │                              │ port interne 5432      │
+└──────────────────────────────┘                              └───────────┬────────────┘
+                                                                          │
+                                                                  volume nommé
+                                                                donnees_postgres
+```
+
+- Le port PostgreSQL n'est **pas publié** sur l'hôte : seule l'application Java y accède
+  via le réseau Docker et le nom de service `db`.
+- Le port `8081` est utilisé côté hôte car `8080` est déjà occupé par un autre projet
+  local. Le port interne reste `8080` ; l'adaptation se fait uniquement dans
+  `compose.yaml`.
+- Les données sont stockées dans le volume nommé `donnees_postgres` : elles survivent à
+  `docker compose down` et à la recréation des conteneurs.
+
+## 2. Contenu du projet
+
+| Fichier | Rôle |
+| --- | --- |
+| `src/main/java/.../model/Etudiant.java` | Entité JPA `etudiants` (`id`, `nom`, `email` unique) |
+| `src/main/java/.../repository/EtudiantRepository.java` | Accès aux données Spring Data JPA |
+| `src/main/java/.../controller/EtudiantController.java` | API REST CRUD `/api/etudiants` |
+| `src/main/resources/application.properties` | Configuration PostgreSQL via variables d'environnement |
+| `src/test/java/.../EtudiantControllerTest.java` | Tests d'intégration MockMvc sur H2 |
+| `Dockerfile` | Build multi-stage Maven → JRE, utilisateur non privilégié |
+| `compose.yaml` | Services `db` + `web`, réseau, volume, health checks |
+| `.env.example` | Modèle de variables d'environnement |
+| `.dockerignore` | Contexte de build minimal |
+
+## 3. API REST
+
+| Méthode | URL | Description |
+| --- | --- | --- |
+| `GET` | `/api/etudiants` | Liste tous les étudiants |
+| `GET` | `/api/etudiants/{id}` | Récupère un étudiant |
+| `POST` | `/api/etudiants` | Crée un étudiant (`nom`, `email`) |
+| `PUT` | `/api/etudiants/{id}` | Modifie un étudiant |
+| `DELETE` | `/api/etudiants/{id}` | Supprime un étudiant |
+| `GET` | `/actuator/health` | État de santé de l'application |
+
+Exemples :
+
+```bash
+curl http://127.0.0.1:8081/api/etudiants
+curl -X POST http://127.0.0.1:8081/api/etudiants \
+  -H 'Content-Type: application/json' \
+  -d '{"nom":"Amine Benali","email":"amine.benali@universite.ma"}'
+curl -X PUT http://127.0.0.1:8081/api/etudiants/1 \
+  -H 'Content-Type: application/json' \
+  -d '{"nom":"Amine Benali","email":"amine.benali@univ.ma"}'
+curl -X DELETE http://127.0.0.1:8081/api/etudiants/1
+```
+
+## 4. Dockerfile multi-stage
+
+```dockerfile
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /build
+COPY pom.xml .
+RUN mvn -B dependency:go-offline
+COPY src ./src
+RUN mvn -B clean package -DskipTests
+
+FROM eclipse-temurin:21-jre-alpine AS runtime
+...
+USER 10001:10001
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+```
+
+Choix retenus au-delà du strict énoncé :
+
+- `curl` est installé dans l'image finale pour que le `HEALTHCHECK` interroge réellement
+  `/actuator/health` (le manuel signale que `java -version` ne prouve pas que l'API répond) ;
+- l'utilisateur `10001` n'a aucun privilège root ;
+- le JAR est copié depuis le stage de build : Maven et le JDK ne sont pas embarqués dans
+  l'image finale ;
+- `.dockerignore` exclut `target/`, `.git`, `.env`, les logs et les fichiers IDE afin de
+  réduire le contexte de build et d'éviter de faire fuiter des secrets.
+
+### Optimisation de la taille
+
+Une première version basée sur `eclipse-temurin:21-jre-jammy` mesurait **512 Mo**. Le
+passage à `eclipse-temurin:21-jre-alpine` (avec `apk add --no-cache curl`) réduit l'image
+finale à **402 Mo**, soit environ **21 % de moins**, tout en conservant le healthcheck HTTP
+et l'utilisateur non privilégié. Les couches Maven/JDK restent confinées au stage de build.
+
+### Réponses aux questions
+
+**1. Différence entre une image Docker et un conteneur ?**
+Une image est un modèle immuable en lecture seule (système de fichiers + métadonnées +
+commande de démarrage). Un conteneur est une instance en cours d'exécution de cette image,
+avec sa couche inscriptible, son réseau et ses processus. On peut lancer plusieurs
+conteneurs à partir d'une même image.
+
+**2. Pourquoi le stage Maven n'est-il pas conservé dans l'image finale ?**
+Le stage de build contient Maven, le JDK, le cache des dépendances et les sources, dont
+l'application n'a pas besoin au runtime. Seul le JAR est copié dans l'image JRE finale :
+l'image est plus petite, la surface d'attaque réduite et le démarrage plus rapide.
+
+**3. Quel est l'intérêt de copier `pom.xml` avant `src/` ?**
+Docker met en cache chaque couche. Tant que `pom.xml` ne change pas, la couche
+`mvn dependency:go-offline` est réutilisée même si le code source change : les
+dépendances ne sont pas retéléchargées à chaque build.
+
+**4. Quel est l'impact de la suppression du répertoire `target` du contexte de build ?**
+Le contexte envoyé au démon Docker est plus léger et un `target/` local obsolète ne peut
+pas être copié par erreur dans l'image. Le build reste reproductible puisque le JAR est
+reconstruit dans le stage Maven.
+
+## 5. Variables d'environnement
+
+Copier le modèle puis adapter les valeurs :
+
+```bash
+cp .env.example .env
+```
+
+```dotenv
+POSTGRES_DB=universite
+POSTGRES_USER=appuser
+POSTGRES_PASSWORD=changez_moi
+```
+
+Le fichier local `.env` contient le mot de passe réel du TP ; il est ignoré par Git, comme
+le rappelle `.gitignore`. Seul `.env.example` avec un mot de passe factice est versionné.
+
+## 6. Démarrage
+
+```bash
+docker compose config          # valide et affiche la configuration résolue
+docker compose up --build -d   # construit l'image et démarre db + web
+docker compose ps              # état et santé des conteneurs
+docker compose logs -f web     # journaux de l'application
+docker compose exec db pg_isready -U appuser -d universite
+```
+
+Arrêt :
+
+```bash
+docker compose down            # arrête et supprime les conteneurs, conserve le volume
+docker compose down -v         # supprime aussi le volume (perte des données)
+```
+
+## 7. Tests
+
+Les tests d'intégration utilisent H2 en mode PostgreSQL pour ne pas dépendre de Docker :
+
+```bash
+mvn test
+```
+
+Résultat : **2 tests réussis** (création + lecture, mise à jour + suppression + 404).
+
+## 8. Preuves d'exécution
+
+Les traces sont conservées dans `preuves/` :
+
+| Fichier | Contenu |
+| --- | --- |
+| `docker-compose-build.log` | Build de l'image et démarrage des services |
+| `docker-compose-ps.txt` | État, santé, schéma et contenu de la base |
+| `docker-images.txt` | Taille de l'image finale |
+| `docker-history.txt` | Couches de l'image finale |
+| `tests.txt` | Résultat de `mvn test` (2/2) |
+| `api-crud.txt` | Scénario CRUD complet avec codes HTTP |
+| `health.txt` | Réponse de `/actuator/health` |
+| `persistance.txt` | Données conservées après `docker compose down` puis `up` |
+| `logs.txt` | Journaux applicatifs et PostgreSQL |
+
+## 9. Nettoyage
+
+```bash
+docker compose down
+docker image rm tp5-gestion-etudiants-web
+```
+
+## Auteur
+
+Youssef Laayadi — TP DevOps.

@@ -1,0 +1,12 @@
+=== docker compose ps ===
+NAME                          IMAGE                       COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+tp5-gestion-etudiants-db-1    postgres:16-alpine          "docker-entrypoint.s…"   db        55 seconds ago   Up 41 seconds (healthy)   5432/tcp
+tp5-gestion-etudiants-web-1   tp5-gestion-etudiants-web   "java -jar /app/app.…"   web       45 seconds ago   Up 34 seconds (healthy)   127.0.0.1:8081->8080/tcp
+
+=== GET /actuator/health ===
+HTTP/1.1 200 
+Content-Type: application/vnd.spring-boot.actuator.v3+json
+Transfer-Encoding: chunked
+Date: Sun, 06 Dec 2026 20:59:11 GMT
+
+{"status":"UP","groups":["liveness","readiness"]}
