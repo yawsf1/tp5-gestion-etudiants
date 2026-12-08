@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestion des étudiants</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      max-width: 640px;
+      margin: 3rem auto;
+      padding: 0 1rem;
+      color: #1f2933;
+    }
+    h1 {
+      border-bottom: 2px solid #2563eb;
+      padding-bottom: .5rem;
+    }
+    form {
+      display: flex;
+      gap: .5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    input, button {
+      font: inherit;
+      padding: .55rem .7rem;
+      border: 1px solid #cbd5e1;
+      border-radius: .35rem;
+    }
+    input {
+      flex: 1 1 12rem;
+    }
+    button {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #fff;
+      cursor: pointer;
+    }
+    #message {
+      min-height: 1.4rem;
+      color: #b91c1c;
+    }
+    #liste {
+      padding-left: 1.2rem;
+    }
+    #liste .etudiant {
+      padding: .35rem 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Gestion des étudiants</h1>
+
+  <form id="formulaire">
+    <input id="nom" placeholder="Nom">
+    <input id="email" placeholder="Email">
+    <button type="submit" id="ajouter">Ajouter</button>
+  </form>
+
+  <p id="message"></p>
+  <ul id="liste"></ul>
+
+  <script>
+    async function charger() {
+      const reponse = await fetch("/api/etudiants");
+      const etudiants = await reponse.json();
+      const liste = document.getElementById("liste");
+      liste.innerHTML = "";
+      for (const e of etudiants) {
+        const li = document.createElement("li");
+        li.className = "etudiant";
+        li.textContent = e.nom + " (" + e.email + ")";
+        liste.appendChild(li);
+      }
+    }
+
+    document.getElementById("formulaire").addEventListener("submit", async (evenement) => {
+      evenement.preventDefault();
+      const message = document.getElementById("message");
+      message.textContent = "";
+      const reponse = await fetch("/api/etudiants", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nom: document.getElementById("nom").value,
+          email: document.getElementById("email").value
+        })
+      });
+      if (reponse.ok) {
+        document.getElementById("formulaire").reset();
+        await charger();
+      } else {
+        const erreur = await reponse.json();
+        message.textContent = erreur.message;
+      }
+    });
+
+    charger();
+  </script>
+</body>
+</html>

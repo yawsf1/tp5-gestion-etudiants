@@ -1,0 +1,10 @@
+# Atelier 6 - protection des branches
+# Date : 2026-12-08T10:53:58+00:00
+# Depôt : https://github.com/yawsf1/tp5-gestion-etudiants
+
+## Branches protégées et vérifications exigées
+$ gh api repos/yawsf1/tp5-gestion-etudiants/branches/develop/protection
+{"allow_deletions":false,"allow_force_pushes":false,"enforce_admins":true,"required_status_checks":["Tests unitaires et d'intégration","Tests d'acceptation (API et interface)"],"strict":true}
+
+$ gh api repos/yawsf1/tp5-gestion-etudiants/branches/main/protection
+{"allow_deletions":false,"allow_force_pushes":false,"enforce_admins":true,"required_status_checks":["Tests unitaires et d'intégration","Tests d'acceptation (API et interface)"],"strict":true}

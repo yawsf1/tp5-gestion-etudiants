@@ -1,7 +1,10 @@
-# Atelier 5 — Gestion des étudiants avec Spring Boot, PostgreSQL et Docker Compose
+# Gestion des étudiants — Ateliers 5 et 6
+
+[![CI](https://github.com/yawsf1/tp5-gestion-etudiants/actions/workflows/ci.yml/badge.svg)](https://github.com/yawsf1/tp5-gestion-etudiants/actions/workflows/ci.yml)
 
 Application REST de gestion des étudiants (CRUD complet) conteneurisée avec un
-`Dockerfile` multi-stage et orchestrée avec Docker Compose.
+`Dockerfile` multi-stage, orchestrée avec Docker Compose et protégée par des tests
+JUnit, Cucumber et Selenium exécutés dans GitHub Actions.
 
 ## 1. Architecture
 
@@ -34,8 +37,14 @@ Navigateur / curl
 | `src/main/java/.../model/Etudiant.java` | Entité JPA `etudiants` (`id`, `nom`, `email` unique) |
 | `src/main/java/.../repository/EtudiantRepository.java` | Accès aux données Spring Data JPA |
 | `src/main/java/.../controller/EtudiantController.java` | API REST CRUD `/api/etudiants` |
+| `src/main/java/.../controller/ApiExceptionHandler.java` | Erreurs JSON : validation `400`, email déjà utilisé `409` |
 | `src/main/resources/application.properties` | Configuration PostgreSQL via variables d'environnement |
+| `src/main/resources/static/index.html` | Interface web pilotée par Selenium |
 | `src/test/java/.../EtudiantControllerTest.java` | Tests d'intégration MockMvc sur H2 |
+| `src/test/java/.../repository/EtudiantRepositoryTest.java` | Tests `@DataJpaTest` de la persistance |
+| `src/test/java/.../cucumber/` | Configuration, étapes API et étapes Selenium |
+| `src/test/resources/features/` | Scénarios Gherkin API et interface |
+| `.github/workflows/ci.yml` | Pipeline CI en deux jobs |
 | `Dockerfile` | Build multi-stage Maven → JRE, utilisateur non privilégié |
 | `compose.yaml` | Services `db` + `web`, réseau, volume, health checks |
 | `.env.example` | Modèle de variables d'environnement |
@@ -155,15 +164,47 @@ docker compose down            # arrête et supprime les conteneurs, conserve le
 docker compose down -v         # supprime aussi le volume (perte des données)
 ```
 
-## 7. Tests
+## 7. Tests automatisés et CI (Atelier 6)
 
-Les tests d'intégration utilisent H2 en mode PostgreSQL pour ne pas dépendre de Docker :
+Les tests utilisent H2 en mémoire avec le profil `test` : aucun PostgreSQL ni Docker
+n'est nécessaire, y compris dans GitHub Actions.
+
+| Niveau | Fichier | Contenu |
+| --- | --- | --- |
+| Intégration JPA | `EtudiantRepositoryTest` | identifiant généré, unicité de l'email, suppression |
+| Application | `GestionApplicationTests`, `EtudiantControllerTest` | démarrage Spring, cycle CRUD MockMvc, 404 |
+| API (BDD) | `features/etudiants_api.feature` | ajout, doublon `409`, nom vide `400`, emails invalides |
+| Interface (BDD) | `features/interface_web.feature` | parcours Selenium headless : ajout, doublon, nom vide |
 
 ```bash
-mvn test
+# Tests rapides (JUnit)
+mvn -B test -Dtest='!RunCucumberTest'
+
+# Tests d'acceptation API + interface (Cucumber + Selenium)
+mvn -B test -Dtest=RunCucumberTest
+
+# Sous-ensembles par étiquette
+mvn -B test -Dtest=RunCucumberTest -Dcucumber.filter.tags='@api'
+mvn -B test -Dtest=RunCucumberTest -Dcucumber.filter.tags='@ui'
 ```
 
-Résultat : **2 tests réussis** (création + lecture, mise à jour + suppression + 404).
+Résultat local : **6 tests JUnit** et **8 scénarios Cucumber** réussis. Le rapport HTML est
+généré dans `target/cucumber-report/cucumber.html`.
+
+Le workflow `.github/workflows/ci.yml` enchaîne deux jobs :
+
+1. **Tests unitaires et d'intégration** : `mvn -B test -Dtest='!RunCucumberTest'` ;
+2. **Tests d'acceptation (API et interface)** : `mvn -B test -Dtest=RunCucumberTest`, après
+   succès du premier job. Le rapport Cucumber et les rapports Surefire sont publiés en
+   artefacts, même en cas d'échec.
+
+Les branches `main` et `develop` sont protégées : ces deux vérifications doivent être
+vertes avant toute fusion, y compris pour un administrateur. Le pipeline a été validé par
+le [run 48038806022](https://github.com/yawsf1/tp5-gestion-etudiants/actions/runs/48038806022)
+(unit 30 s, acceptance 39 s). Une pull request volontairement rouge a été refusée par la
+protection de branche ([run 48044425934](https://github.com/yawsf1/tp5-gestion-etudiants/actions/runs/48044425934)).
+Le détail de l'atelier, les réponses aux questions et les preuves sont dans
+[`docs/compte-rendu-tp6.md`](docs/compte-rendu-tp6.md).
 
 ## 8. Preuves d'exécution
 
@@ -180,6 +221,14 @@ Les traces sont conservées dans `preuves/` :
 | `health.txt` | Réponse de `/actuator/health` |
 | `persistance.txt` | Données conservées après `docker compose down` puis `up` |
 | `logs.txt` | Journaux applicatifs et PostgreSQL |
+| `tp6-tests-junit.txt` | 6 tests JUnit locaux réussis |
+| `tp6-tests-cucumber.txt` | 8 scénarios Cucumber locaux réussis |
+| `tp6-echec-volontaire-local.txt` | Échec Cucumber propagé par Surefire 3.6.1 |
+| `tp6-rapport-cucumber.png` | Rapport HTML Cucumber avec un scénario Selenium |
+| `tp6-interface.png` | Interface web avec le message de doublon |
+| `tp6-ci-succes.txt` | Deux jobs verts, durées et artefacts |
+| `tp6-ci-echec.txt` | Pipeline rouge et fusion refusée |
+| `tp6-protection-branches.txt` | Vérifications exigées sur `main` et `develop` |
 
 ## 9. Nettoyage
 

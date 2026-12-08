@@ -2,6 +2,7 @@ package com.universite.gestion.controller;
 
 import com.universite.gestion.model.Etudiant;
 import com.universite.gestion.repository.EtudiantRepository;
+import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
@@ -40,7 +41,7 @@ public class EtudiantController {
 
     // CREATE : ajouter un étudiant
     @PostMapping
-    public ResponseEntity<Etudiant> creer(@RequestBody Etudiant etudiant) {
+    public ResponseEntity<Etudiant> creer(@Valid @RequestBody Etudiant etudiant) {
         Etudiant enregistre = repository.save(etudiant);
         return ResponseEntity.created(URI.create("/api/etudiants/" + enregistre.getId()))
                 .body(enregistre);
@@ -49,7 +50,7 @@ public class EtudiantController {
     // UPDATE : modifier un étudiant
     @PutMapping("/{id}")
     public ResponseEntity<Etudiant> modifier(@PathVariable Long id,
-                                             @RequestBody Etudiant modification) {
+                                             @Valid @RequestBody Etudiant modification) {
         return repository.findById(id)
                 .map(etudiant -> {
                     etudiant.setNom(modification.getNom());

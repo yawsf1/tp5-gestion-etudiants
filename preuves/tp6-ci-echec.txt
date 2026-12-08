@@ -1,0 +1,33 @@
+# Atelier 6 - pipeline volontairement en echec et fusion refusee
+# PR : https://github.com/yawsf1/tp5-gestion-etudiants/pull/2
+# Run : https://github.com/yawsf1/tp5-gestion-etudiants/actions/runs/48044425934
+# Date : 2026-12-08T10:55:33+00:00
+
+## Les deux verifications
+$ gh pr checks 2
+Tests d'acceptation (API et interface)	fail	31s	https://github.com/yawsf1/tp5-gestion-etudiants/actions/runs/48044425934/job/147402017617	
+Tests unitaires et d'intégration	pass	23s	https://github.com/yawsf1/tp5-gestion-etudiants/actions/runs/48044425934/job/147401772907	
+
+## Detail des jobs
+Tests unitaires et d'intégration	success	2026-12-08T10:54:20Z	2026-12-08T10:54:43Z
+Tests d'acceptation (API et interface)	failure	2026-12-08T10:54:46Z	2026-12-08T10:55:17Z
+
+## Extrait du job d'acceptation en echec
+Tests d'acceptation (API et interface)	Tests Cucumber	2026-12-08T10:55:03.3161869Z Scénario: Ajouter un étudiant                                           # classpath:features/etudiants_api.feature:8
+Tests d'acceptation (API et interface)	Tests Cucumber	2026-12-08T10:55:03.6346318Z         org.opentest4j.AssertionFailedError: expected: <299> but was: <201>
+Tests d'acceptation (API et interface)	Tests Cucumber	2026-12-08T10:55:03.8127874Z Scénario: Ajouter un étudiant depuis l'interface                                           # classpath:features/interface_web.feature:8
+Tests d'acceptation (API et interface)	Tests Cucumber	2026-12-08T10:55:13.4101688Z [ERROR] Tests run: 8, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 14.52 s <<< FAILURE! -- in com.universite.gestion.cucumber.RunCucumberTest
+Tests d'acceptation (API et interface)	Tests Cucumber	2026-12-08T10:55:13.4104559Z org.opentest4j.AssertionFailedError: expected: <299> but was: <201>
+Tests d'acceptation (API et interface)	Tests Cucumber	2026-12-08T10:55:13.7828321Z [ERROR]   RunCucumberTest.Ajouter un étudiant expected: <299> but was: <201>
+Tests d'acceptation (API et interface)	Tests Cucumber	2026-12-08T10:55:13.7828882Z [ERROR] Tests run: 8, Failures: 1, Errors: 0, Skipped: 0
+Tests d'acceptation (API et interface)	Tests Cucumber	2026-12-08T10:55:13.7840975Z [INFO] BUILD FAILURE
+
+## Tentative de fusion (refusee par la protection de branche)
+$ gh pr merge 2 --merge
+X Pull request yawsf1/tp5-gestion-etudiants#2 is not mergeable: the base branch policy prohibits the merge.
+To have the pull request merged after all the requirements have been met, add the `--auto` flag.
+To use administrator privileges to immediately merge the pull request, add the `--admin` flag.
+code de sortie : 1
+
+## Verification exigee sur develop
+{"checks":["Tests unitaires et d'intégration","Tests d'acceptation (API et interface)"],"enforce_admins":true,"strict":true}
