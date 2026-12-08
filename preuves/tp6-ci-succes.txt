@@ -1,0 +1,35 @@
+# Atelier 6 - pipeline CI reussi
+# PR : https://github.com/yawsf1/tp5-gestion-etudiants/pull/1
+# Run : https://github.com/yawsf1/tp5-gestion-etudiants/actions/runs/48038806022
+# Commit : b9e0cb6fcf54951ed13d1adb997d841cec99679f
+# Date : 2026-12-08T10:52:49+00:00
+
+$ gh pr checks 1
+Tests d'acceptation (API et interface)	pass	39s	https://github.com/yawsf1/tp5-gestion-etudiants/actions/runs/48038806022/job/147382722200	
+Tests unitaires et d'intégration	pass	30s	https://github.com/yawsf1/tp5-gestion-etudiants/actions/runs/48038806022/job/147382389649	
+
+$ gh api repos/yawsf1/tp5-gestion-etudiants/actions/runs/48038806022/jobs
+Tests unitaires et d'intégration	completed	success	2026-12-08T10:21:16Z	2026-12-08T10:21:46Z
+Tests d'acceptation (API et interface)	completed	success	2026-12-08T10:21:49Z	2026-12-08T10:22:28Z
+
+# Artefacts publies
+rapport-cucumber	289056	false
+rapports-surefire	8481	false
+
+# Extraits des journaux
+Tests unitaires et d'intégration	Tests JUnit	2026-12-08T10:21:40.2730359Z [INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.391 s -- in com.universite.gestion.repository.EtudiantRepositoryTest
+Tests unitaires et d'intégration	Tests JUnit	2026-12-08T10:21:42.3183720Z [INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.073 s -- in com.universite.gestion.EtudiantControllerTest
+Tests unitaires et d'intégration	Tests JUnit	2026-12-08T10:21:42.8330510Z [INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.522 s -- in com.universite.gestion.GestionApplicationTests
+Tests unitaires et d'intégration	Tests JUnit	2026-12-08T10:21:42.9124452Z [INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+Tests unitaires et d'intégration	Tests JUnit	2026-12-08T10:21:42.9148236Z [INFO] BUILD SUCCESS
+Tests d'acceptation (API et interface)	Tests Cucumber	2026-12-08T10:22:11.3011161Z Scénario: Ajouter un étudiant                                           # classpath:features/etudiants_api.feature:8
+Tests d'acceptation (API et interface)	Tests Cucumber	2026-12-08T10:22:11.9072762Z Scénario: Refuser un email déjà utilisé                               # classpath:features/etudiants_api.feature:13
+Tests d'acceptation (API et interface)	Tests Cucumber	2026-12-08T10:22:11.9429187Z Scénario: Refuser un étudiant sans nom                          # classpath:features/etudiants_api.feature:19
+Tests d'acceptation (API et interface)	Tests Cucumber	2026-12-08T10:22:11.9634083Z Plan du Scénario: Refuser un email invalide                       # classpath:features/etudiants_api.feature:30
+Tests d'acceptation (API et interface)	Tests Cucumber	2026-12-08T10:22:11.9887152Z Plan du Scénario: Refuser un email invalide                 # classpath:features/etudiants_api.feature:31
+Tests d'acceptation (API et interface)	Tests Cucumber	2026-12-08T10:22:12.1067754Z Scénario: Ajouter un étudiant depuis l'interface                                           # classpath:features/interface_web.feature:8
+Tests d'acceptation (API et interface)	Tests Cucumber	2026-12-08T10:22:20.9236207Z Scénario: Afficher une erreur pour un email déjà utilisé                                 # classpath:features/interface_web.feature:13
+Tests d'acceptation (API et interface)	Tests Cucumber	2026-12-08T10:22:21.6288854Z Scénario: Afficher une erreur pour un nom vide                                     # classpath:features/interface_web.feature:19
+Tests d'acceptation (API et interface)	Tests Cucumber	2026-12-08T10:22:22.2885217Z [INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.35 s -- in com.universite.gestion.cucumber.RunCucumberTest
+Tests d'acceptation (API et interface)	Tests Cucumber	2026-12-08T10:22:22.6692003Z [INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+Tests d'acceptation (API et interface)	Tests Cucumber	2026-12-08T10:22:22.6705121Z [INFO] BUILD SUCCESS

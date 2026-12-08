@@ -199,8 +199,12 @@ Le workflow `.github/workflows/ci.yml` enchaîne deux jobs :
    artefacts, même en cas d'échec.
 
 Les branches `main` et `develop` sont protégées : ces deux vérifications doivent être
-vertes avant toute fusion. Le détail de l'atelier, les réponses aux questions et les
-preuves sont dans [`docs/compte-rendu-tp6.md`](docs/compte-rendu-tp6.md).
+vertes avant toute fusion, y compris pour un administrateur. Le pipeline a été validé par
+le [run 48038806022](https://github.com/yawsf1/tp5-gestion-etudiants/actions/runs/48038806022)
+(unit 30 s, acceptance 39 s). Une pull request volontairement rouge a été refusée par la
+protection de branche ([run 48044425934](https://github.com/yawsf1/tp5-gestion-etudiants/actions/runs/48044425934)).
+Le détail de l'atelier, les réponses aux questions et les preuves sont dans
+[`docs/compte-rendu-tp6.md`](docs/compte-rendu-tp6.md).
 
 ## 8. Preuves d'exécution
 
@@ -217,6 +221,14 @@ Les traces sont conservées dans `preuves/` :
 | `health.txt` | Réponse de `/actuator/health` |
 | `persistance.txt` | Données conservées après `docker compose down` puis `up` |
 | `logs.txt` | Journaux applicatifs et PostgreSQL |
+| `tp6-tests-junit.txt` | 6 tests JUnit locaux réussis |
+| `tp6-tests-cucumber.txt` | 8 scénarios Cucumber locaux réussis |
+| `tp6-echec-volontaire-local.txt` | Échec Cucumber propagé par Surefire 3.6.1 |
+| `tp6-rapport-cucumber.png` | Rapport HTML Cucumber avec un scénario Selenium |
+| `tp6-interface.png` | Interface web avec le message de doublon |
+| `tp6-ci-succes.txt` | Deux jobs verts, durées et artefacts |
+| `tp6-ci-echec.txt` | Pipeline rouge et fusion refusée |
+| `tp6-protection-branches.txt` | Vérifications exigées sur `main` et `develop` |
 
 ## 9. Nettoyage
 
