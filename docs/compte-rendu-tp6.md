@@ -218,9 +218,22 @@ Les branches `main` et `develop` exigent la réussite des deux vérifications :
 - `Tests unitaires et d'intégration` ;
 - `Tests d'acceptation (API et interface)`.
 
-Une pull request rouge ne peut donc pas être fusionnée. La protection a été vérifiée en
-créant une branche volontairement cassée, en ouvrant une pull request et en constatant que
-GitHub refuse la fusion tant que `acceptance` est en échec (voir preuves).
+La protection a été configurée par l'API GitHub avec `strict: true` et
+`enforce_admins: true`, sur `develop` comme sur `main` :
+
+```bash
+gh api --method PUT repos/yawsf1/tp5-gestion-etudiants/branches/develop/protection \
+  --input protection.json
+```
+
+Une pull request rouge ne peut donc pas être fusionnée, même par un administrateur. La
+vérification a été faite avec la pull request
+[#2](https://github.com/yawsf1/tp5-gestion-etudiants/pull/2) : le job
+`Tests unitaires et d'intégration` passe, le job `Tests d'acceptation (API et interface)`
+échoue (`expected: <299> but was: <201>`), et `gh pr merge 2 --merge` est refusé avec
+« the base branch policy prohibits the merge ». La pull request a ensuite été fermée sans
+fusion et sa branche supprimée. Les sorties complètes sont dans
+`preuves/tp6-protection-branches.txt` et `preuves/tp6-ci-echec.txt`.
 
 ## 9. Réponses aux questions
 
@@ -284,15 +297,18 @@ mais ne doit pas masquer un vrai défaut.
 
 ## 10. Preuves
 
-| Élément | Fichier |
+| Élément | Fichier ou lien |
 | --- | --- |
 | Tests JUnit locaux | `preuves/tp6-tests-junit.txt` |
 | Tests Cucumber locaux | `preuves/tp6-tests-cucumber.txt` |
-| Rapport Cucumber | `target/cucumber-report/cucumber.html` + capture |
+| Échec local volontaire | `preuves/tp6-echec-volontaire-local.txt` |
+| Rapport Cucumber | `preuves/tp6-rapport-cucumber.png` |
 | Scénario d'interface | `preuves/tp6-interface.png` |
-| Pipeline réussi | `preuves/tp6-ci-succes.txt` |
-| Pipeline volontairement en échec | `preuves/tp6-ci-echec.txt` |
-| Protection des branches | `preuves/tp6-protection-branches.txt` |
+| Pipeline réussi (PR #1) | [`preuves/tp6-ci-succes.txt`](../preuves/tp6-ci-succes.txt) — [run 48038806022](https://github.com/yawsf1/tp5-gestion-etudiants/actions/runs/48038806022) |
+| Pipeline volontairement en échec (PR #2) | [`preuves/tp6-ci-echec.txt`](../preuves/tp6-ci-echec.txt) — [run 48044425934](https://github.com/yawsf1/tp5-gestion-etudiants/actions/runs/48044425934) |
+| Protection des branches | [`preuves/tp6-protection-branches.txt`](../preuves/tp6-protection-branches.txt) |
 
-Le rapport détaillé du pipeline et les liens des runs sont ajoutés après l'exécution sur
-GitHub.
+Bilan du run vert : le job `Tests unitaires et d'intégration` dure 30 s, le job
+`Tests d'acceptation (API et interface)` 39 s. Les artefacts `rapport-cucumber`
+(289 056 octets) et `rapports-surefire` (8 481 octets) sont téléchargeables depuis le run
+et conservés 90 jours.
