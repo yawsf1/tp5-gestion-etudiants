@@ -1,0 +1,31 @@
+# Atelier 7 - persistance apres suppression du Pod db-0
+# Date : 2026-12-08T11:14:08+00:00
+
+$ curl -s -i -X POST http://localhost:8090/api/etudiants -H "Content-Type: application/json" -d ...
+HTTP/1.1 201 
+Location: /api/etudiants/1
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Tue, 08 Dec 2026 11:14:08 GMT
+
+{"id":1,"nom":"Sara Alaoui","email":"sara@univ.ma"}
+$ curl -s http://localhost:8090/api/etudiants
+[{"id":1,"nom":"Sara Alaoui","email":"sara@univ.ma"}]
+$ kubectl -n etudiants delete pod db-0
+pod "db-0" deleted from etudiants namespace
+pod/db-0 condition met
+partitioned roll out complete: 1 new pods have been updated...
+
+$ kubectl -n etudiants get pods
+NAME                   READY   STATUS    RESTARTS   AGE
+db-0                   1/1     Running   0          7s
+web-759cfdb8b9-48vsw   1/1     Running   0          2m31s
+web-759cfdb8b9-kwmzs   1/1     Running   0          2m31s
+
+$ kubectl -n etudiants get pvc
+NAME           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+donnees-db-0   Bound    pvc-65ef9975-98d9-4a41-b726-e7e3f80c8c0d   1Gi        RWO            standard       <unset>                 2m31s
+
+$ curl -s http://localhost:8090/api/etudiants
+[{"id":1,"nom":"Sara Alaoui","email":"sara@univ.ma"}]
+=> L'etudiant Sara Alaoui est toujours present : le PVC donnees-db-0 a ete reattache.

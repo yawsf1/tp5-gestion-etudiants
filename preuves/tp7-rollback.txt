@@ -1,0 +1,56 @@
+# Atelier 7 - mise a jour en echec (image inexistante) et retour arriere
+# Date : 2026-12-08T11:17:31+00:00
+
+$ kubectl -n etudiants set image deployment/web web=ghcr.io/yawsf1/tp5-gestion-etudiants:inexistant
+deployment.apps/web image updated
+
+$ kubectl -n etudiants rollout status deployment/web --timeout=60s
+Waiting for deployment "web" rollout to finish: 1 out of 3 new replicas have been updated...
+error: timed out waiting for the condition
+code de sortie : 1
+
+$ kubectl -n etudiants get pods -l app=web
+NAME                   READY   STATUS         RESTARTS   AGE
+web-5bb465bfc7-8sspr   0/1     ErrImagePull   0          60s
+web-759cfdb8b9-2szd9   1/1     Running        0          3m15s
+web-759cfdb8b9-lvp6p   1/1     Running        0          4m7s
+web-759cfdb8b9-r484k   1/1     Running        0          4m7s
+
+$ kubectl -n etudiants describe pod <nouveau> | grep -E "Image:|ErrImagePull|ImagePullBackOff" | head
+    Image:         busybox:1.36
+    Image:          ghcr.io/yawsf1/tp5-gestion-etudiants:inexistant
+      Reason:       ErrImagePull
+  Warning  Failed     18s (x3 over 59s)  kubelet            spec.containers{web}: Error: ErrImagePull
+  Warning  Failed     6s (x2 over 33s)   kubelet            spec.containers{web}: Error: ImagePullBackOff
+
+$ curl -s -o /dev/null -w "%{http_code}" http://localhost:8090/api/etudiants
+200
+=> Les anciens Pods repondent toujours : maxUnavailable=0 a preserve le service.
+
+$ kubectl -n etudiants rollout history deployment/web
+deployment.apps/web 
+REVISION  CHANGE-CAUSE
+3         <none>
+4         <none>
+
+
+$ kubectl -n etudiants rollout undo deployment/web
+Warning: resource deployments/web was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/web rolled back
+deployment "web" successfully rolled out
+
+$ kubectl -n etudiants rollout history deployment/web (apres le retour arriere)
+deployment.apps/web 
+REVISION  CHANGE-CAUSE
+4         <none>
+5         <none>
+
+
+$ kubectl -n etudiants get pods -l app=web
+NAME                   READY   STATUS    RESTARTS   AGE
+web-759cfdb8b9-2szd9   1/1     Running   0          3m28s
+web-759cfdb8b9-lvp6p   1/1     Running   0          4m20s
+web-759cfdb8b9-r484k   1/1     Running   0          4m20s
+
+$ kubectl -n etudiants get deployment web -o jsonpath=...image
+ghcr.io/yawsf1/tp5-gestion-etudiants:latest
