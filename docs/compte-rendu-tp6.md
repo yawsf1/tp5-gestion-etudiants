@@ -306,6 +306,7 @@ mais ne doit pas masquer un vrai défaut.
 | Scénario d'interface | `preuves/tp6-interface.png` |
 | Pipeline réussi (PR #1) | [`preuves/tp6-ci-succes.txt`](../preuves/tp6-ci-succes.txt) — [run 48038806022](https://github.com/yawsf1/tp5-gestion-etudiants/actions/runs/48038806022) |
 | Pipeline volontairement en échec (PR #2) | [`preuves/tp6-ci-echec.txt`](../preuves/tp6-ci-echec.txt) — [run 48044425934](https://github.com/yawsf1/tp5-gestion-etudiants/actions/runs/48044425934) |
+| Livraison sur `main` (PR #4) | [`preuves/tp6-ci-main.txt`](../preuves/tp6-ci-main.txt) — [run 48045423017](https://github.com/yawsf1/tp5-gestion-etudiants/actions/runs/48045423017) |
 | Protection des branches | [`preuves/tp6-protection-branches.txt`](../preuves/tp6-protection-branches.txt) |
 
 Bilan du run vert : le job `Tests unitaires et d'intégration` dure 30 s, le job

@@ -93,6 +93,13 @@ jobs:
         run: |
           echo "Image : ${{ steps.nom.outputs.image }}"
           echo "${{ steps.meta.outputs.tags }}"
+      - name: Vérifier les étiquettes via l'API GitHub
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api "users/${GITHUB_REPOSITORY_OWNER}/packages/container/${GITHUB_REPOSITORY#*/}/versions" \
+            --jq '.[] | {tags: .metadata.container.tags, created: .created_at}' || true
 
   deploy-k8s:
     name: Déploiement Kubernetes (Minikube éphémère)
