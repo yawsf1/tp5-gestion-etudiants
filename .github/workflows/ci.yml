@@ -3,6 +3,7 @@ name: CI - Gestion des étudiants
 on:
   push:
     branches: [main, develop]
+    tags: ["v*"]
   pull_request:
     branches: [main, develop]
 
@@ -50,3 +51,114 @@ jobs:
         with:
           name: rapports-surefire
           path: target/surefire-reports
+
+  image:
+    name: Image Docker (GHCR)
+    needs: acceptance
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.nom.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nom de l'image en minuscules
+        id: nom
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - name: Connexion au registre GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Calculer les tags
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.nom.outputs.image }}
+          tags: |
+            type=sha,format=long
+            type=semver,pattern={{version}}
+            type=raw,value=latest,enable={{is_default_branch}}
+      - name: Construire et publier l'image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+      - name: Résumé des étiquettes publiées
+        run: |
+          echo "Image : ${{ steps.nom.outputs.image }}"
+          echo "${{ steps.meta.outputs.tags }}"
+      - name: Vérifier les étiquettes via l'API GitHub
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api "users/${GITHUB_REPOSITORY_OWNER}/packages/container/${GITHUB_REPOSITORY#*/}/versions" \
+            --jq '.[] | {tags: .metadata.container.tags, created: .created_at}' || true
+
+  deploy-k8s:
+    name: Déploiement Kubernetes (Minikube éphémère)
+    needs: image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    env:
+      IMAGE: ${{ needs.image.outputs.image }}:sha-${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Démarrer Minikube
+        uses: medyagh/setup-minikube@latest
+        with:
+          driver: docker
+          cpus: 2
+          memory: 4096m
+      - name: Créer l'espace de noms et les secrets
+        run: |
+          kubectl apply -f k8s/00-namespace.yaml
+          kubectl -n etudiants create secret generic db-credentials \
+            --from-literal=POSTGRES_DB=universite \
+            --from-literal=POSTGRES_USER=appuser \
+            --from-literal=POSTGRES_PASSWORD="$(openssl rand -hex 16)"
+          kubectl -n etudiants create secret docker-registry ghcr-credentials \
+            --docker-server=ghcr.io \
+            --docker-username="${{ github.actor }}" \
+            --docker-password="${{ secrets.GITHUB_TOKEN }}"
+          kubectl -n etudiants patch serviceaccount default \
+            -p '{"imagePullSecrets":[{"name":"ghcr-credentials"}]}'
+      - name: Déployer les manifestes
+        run: |
+          kubectl apply -f k8s/
+          kubectl -n etudiants set image deployment/web web="$IMAGE"
+      - name: Attendre le déploiement
+        run: |
+          kubectl -n etudiants rollout status statefulset/db --timeout=180s
+          kubectl -n etudiants rollout status deployment/web --timeout=300s
+          kubectl -n etudiants get all
+      - name: Smoke tests
+        run: |
+          kubectl -n etudiants port-forward svc/web 8080:8080 > port-forward.log 2>&1 &
+          curl --fail --retry 15 --retry-delay 2 --retry-connrefused http://localhost:8080/actuator/health/readiness
+          mvn -B test -Dtest=RunCucumberTest -Dcucumber.filter.tags="@smoke" -Dapp.baseUrl=http://localhost:8080
+      - name: Diagnostic en cas d'échec
+        if: failure()
+        run: |
+          kubectl -n etudiants get pods,svc
+          kubectl -n etudiants describe pods
+          kubectl -n etudiants logs deployment/web --tail=100
+      - name: Publier le rapport
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-smoke
+          path: target/cucumber-report

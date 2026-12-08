@@ -1,0 +1,40 @@
+# Atelier 7 - deploiement local sur Minikube
+# Date : 2026-12-08T11:13:54+00:00
+# Cluster : v1.39.0
+# Image : ghcr.io/yawsf1/tp5-gestion-etudiants:latest (chargee avec minikube image load)
+
+$ kubectl -n etudiants get all
+NAME                       READY   STATUS    RESTARTS   AGE
+pod/db-0                   1/1     Running   0          2m8s
+pod/web-759cfdb8b9-48vsw   1/1     Running   0          2m8s
+pod/web-759cfdb8b9-kwmzs   1/1     Running   0          2m8s
+
+NAME          TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/db    ClusterIP   10.110.12.190   <none>        5432/TCP   2m9s
+service/web   ClusterIP   10.104.53.74    <none>        8080/TCP   2m8s
+
+NAME                  READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/web   2/2     2            2           2m8s
+
+NAME                             DESIRED   CURRENT   READY   AGE
+replicaset.apps/web-759cfdb8b9   2         2         2       2m8s
+
+NAME                  READY   AGE
+statefulset.apps/db   1/1     2m8s
+
+$ kubectl -n etudiants get pvc
+NAME           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+donnees-db-0   Bound    pvc-65ef9975-98d9-4a41-b726-e7e3f80c8c0d   1Gi        RWO            standard       <unset>                 2m8s
+
+$ kubectl -n etudiants get pods -o wide
+NAME                   READY   STATUS    RESTARTS   AGE    IP            NODE       NOMINATED NODE   READINESS GATES
+db-0                   1/1     Running   0          2m8s   10.244.0.10   minikube   <none>           <none>
+web-759cfdb8b9-48vsw   1/1     Running   0          2m8s   10.244.0.9    minikube   <none>           <none>
+web-759cfdb8b9-kwmzs   1/1     Running   0          2m8s   10.244.0.8    minikube   <none>           <none>
+
+$ kubectl -n etudiants describe deployment web | grep -E "Image:|Replicas|StrategyType"
+Replicas:               2 desired | 2 updated | 2 total | 2 available | 0 unavailable
+StrategyType:           RollingUpdate
+    Image:      busybox:1.36
+    Image:      ghcr.io/yawsf1/tp5-gestion-etudiants:latest
+  Available      True    MinimumReplicasAvailable

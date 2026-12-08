@@ -1,0 +1,18 @@
+# Atelier 6 - livraison sur main
+# Date : 2026-12-08T11:02:13+00:00
+# Commit : 0b865394ffc7317828b3efe3d75238404ed05001
+# Run : https://github.com/yawsf1/tp5-gestion-etudiants/actions/runs/48045423017
+
+## Deux verifications vertes sur main
+$ gh run view 48045423017
+✓ main CI - Gestion des étudiants · 48045423017
+✓ Tests unitaires et d'intégration in 29s (ID 147405243189)
+✓ Tests d'acceptation (API et interface) in 36s (ID 147405562255)
+Tests unitaires et d'intégration: .github#2
+Tests unitaires et d'intégration: .github#15
+Tests d'acceptation (API et interface): .github#2
+Tests d'acceptation (API et interface): .github#15
+
+## Detail des jobs
+Tests unitaires et d'intégration	success	2026-12-08T11:00:35Z	2026-12-08T11:01:04Z
+Tests d'acceptation (API et interface)	success	2026-12-08T11:01:07Z	2026-12-08T11:01:43Z

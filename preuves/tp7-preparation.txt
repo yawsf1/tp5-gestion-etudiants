@@ -1,0 +1,13 @@
+# Atelier 7 - espace de noms et secret
+# Date : 2026-12-08T11:10:17+00:00
+
+$ kubectl apply -f k8s/00-namespace.yaml
+namespace/etudiants created
+
+$ kubectl -n etudiants create secret generic db-credentials ...
+secret/db-credentials created
+
+$ kubectl -n etudiants get secret db-credentials
+NAME             TYPE     DATA   AGE
+db-credentials   Opaque   3      3s
+=> Les identifiants ne sont pas versionnés : le secret vit dans le cluster.

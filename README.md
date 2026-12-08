@@ -1,10 +1,11 @@
-# Gestion des étudiants — Ateliers 5 et 6
+# Gestion des étudiants — Ateliers 5, 6 et 7
 
 [![CI](https://github.com/yawsf1/tp5-gestion-etudiants/actions/workflows/ci.yml/badge.svg)](https://github.com/yawsf1/tp5-gestion-etudiants/actions/workflows/ci.yml)
 
 Application REST de gestion des étudiants (CRUD complet) conteneurisée avec un
-`Dockerfile` multi-stage, orchestrée avec Docker Compose et protégée par des tests
-JUnit, Cucumber et Selenium exécutés dans GitHub Actions.
+`Dockerfile` multi-stage, orchestrée avec Docker Compose puis Kubernetes, protégée par
+des tests JUnit, Cucumber et Selenium, et livrée automatiquement sur GHCR et dans un
+Minikube éphémère par GitHub Actions.
 
 ## 1. Architecture
 
@@ -43,8 +44,11 @@ Navigateur / curl
 | `src/test/java/.../EtudiantControllerTest.java` | Tests d'intégration MockMvc sur H2 |
 | `src/test/java/.../repository/EtudiantRepositoryTest.java` | Tests `@DataJpaTest` de la persistance |
 | `src/test/java/.../cucumber/` | Configuration, étapes API et étapes Selenium |
-| `src/test/resources/features/` | Scénarios Gherkin API et interface |
-| `.github/workflows/ci.yml` | Pipeline CI en deux jobs |
+| `src/test/resources/features/` | Scénarios Gherkin API, interface et smoke |
+| `k8s/00-namespace.yaml` | Namespace `etudiants` |
+| `k8s/10-db.yaml` | StatefulSet PostgreSQL, Service et PVC |
+| `k8s/20-web.yaml` | ConfigMap, Deployment, probes et Service Spring Boot |
+| `.github/workflows/ci.yml` | Pipeline CI/CD en quatre jobs |
 | `Dockerfile` | Build multi-stage Maven → JRE, utilisateur non privilégié |
 | `compose.yaml` | Services `db` + `web`, réseau, volume, health checks |
 | `.env.example` | Modèle de variables d'environnement |
@@ -206,7 +210,39 @@ protection de branche ([run 48044425934](https://github.com/yawsf1/tp5-gestion-e
 Le détail de l'atelier, les réponses aux questions et les preuves sont dans
 [`docs/compte-rendu-tp6.md`](docs/compte-rendu-tp6.md).
 
-## 8. Preuves d'exécution
+## 8. Kubernetes et livraison (Atelier 7)
+
+Les manifestes `k8s/` décrivent un namespace `etudiants`, PostgreSQL en `StatefulSet`
+avec un PVC de 1 Gi, et l'application en `Deployment` à 2 répliques avec
+`maxUnavailable: 0`. La `readinessProbe` inclut la base de données : un Pod dont la base
+est injoignable est retiré du Service sans être redémarré.
+
+```bash
+docker build -t ghcr.io/yawsf1/tp5-gestion-etudiants:latest .
+minikube image load ghcr.io/yawsf1/tp5-gestion-etudiants:latest
+kubectl apply -f k8s/00-namespace.yaml
+kubectl -n etudiants create secret generic db-credentials \
+  --from-literal=POSTGRES_DB=universite \
+  --from-literal=POSTGRES_USER=appuser \
+  --from-literal=POSTGRES_PASSWORD='MotDePasse_TP_2026'
+kubectl apply -f k8s/
+kubectl -n etudiants port-forward svc/web 8090:8080
+```
+
+Le pipeline complète `unit` et `acceptance` avec :
+
+- **Image Docker (GHCR)** : publiée sur `main` et sur les tags `v*`, avec les étiquettes
+  `sha-<commit>`, `1.0.0`/`1.1.0` et `latest` (branche par défaut uniquement) ;
+- **Déploiement Kubernetes (Minikube éphémère)** : déploie l'image `sha-<commit>`,
+  attend le `rollout status`, puis exécute le smoke test Selenium
+  `src/test/resources/features/smoke.feature` contre le Service déployé.
+
+Les versions `v1.0.0` et `v1.1.0` ont été livrées par tag. Le détail des manifestes, de
+l'exploitation (persistance, auto-réparation, mise à l'échelle, retour arrière, panne de
+la base), des expériences d'échec et les réponses aux questions sont dans
+[`docs/compte-rendu-tp7.md`](docs/compte-rendu-tp7.md).
+
+## 9. Preuves d'exécution
 
 Les traces sont conservées dans `preuves/` :
 
@@ -228,9 +264,10 @@ Les traces sont conservées dans `preuves/` :
 | `tp6-interface.png` | Interface web avec le message de doublon |
 | `tp6-ci-succes.txt` | Deux jobs verts, durées et artefacts |
 | `tp6-ci-echec.txt` | Pipeline rouge et fusion refusée |
+| `tp6-ci-main.txt` | Livraison sur `main` : deux jobs verts (run 48045423017) |
 | `tp6-protection-branches.txt` | Vérifications exigées sur `main` et `develop` |
 
-## 9. Nettoyage
+## 10. Nettoyage
 
 ```bash
 docker compose down

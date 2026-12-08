@@ -1,0 +1,30 @@
+# Atelier 7 - auto-reparation et mise a l'echelle
+# Date : 2026-12-08T11:14:24+00:00
+
+$ kubectl -n etudiants get pods -l app=web
+NAME                   READY   STATUS    RESTARTS   AGE
+web-759cfdb8b9-48vsw   1/1     Running   0          2m38s
+web-759cfdb8b9-kwmzs   1/1     Running   0          2m38s
+
+$ kubectl -n etudiants delete pod -l app=web
+pod "web-759cfdb8b9-48vsw" deleted from etudiants namespace
+pod "web-759cfdb8b9-kwmzs" deleted from etudiants namespace
+$ kubectl -n etudiants get pods -l app=web
+NAME                   READY   STATUS    RESTARTS   AGE
+web-759cfdb8b9-lvp6p   0/1     Running   0          7s
+web-759cfdb8b9-r484k   0/1     Running   0          7s
+
+$ kubectl -n etudiants get pods -l app=web
+NAME                   READY   STATUS    RESTARTS   AGE
+web-759cfdb8b9-lvp6p   1/1     Running   0          51s
+web-759cfdb8b9-r484k   1/1     Running   0          51s
+
+$ kubectl -n etudiants scale deployment/web --replicas=3
+deployment.apps/web scaled
+$ kubectl -n etudiants get pods -l app=web
+NAME                   READY   STATUS    RESTARTS   AGE
+web-759cfdb8b9-2szd9   1/1     Running   0          27s
+web-759cfdb8b9-lvp6p   1/1     Running   0          79s
+web-759cfdb8b9-r484k   1/1     Running   0          79s
+
+=> Le ReplicaSet a recree les Pods supprimes ; 3 repliques sont pretes.

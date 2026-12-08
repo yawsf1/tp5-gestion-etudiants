@@ -1,0 +1,41 @@
+# Atelier 7 - decouverte de Kubernetes (demonstration nginx)
+# Date : 2026-12-08T11:10:21+00:00
+
+$ kubectl create deployment demo --image=nginx --replicas=2
+deployment.apps/demo created
+
+$ kubectl get deployments,pods -o wide
+NAME                   READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES   SELECTOR
+deployment.apps/demo   0/2     0            0           1s    nginx        nginx    app=demo
+
+NAME                        READY   STATUS    RESTARTS   AGE   IP       NODE     NOMINATED NODE   READINESS GATES
+pod/demo-54659dcccf-76bll   0/1     Pending   0          0s    <none>   <none>   <none>           <none>
+
+$ kubectl expose deployment demo --port=80
+service/demo exposed
+
+$ kubectl get services
+NAME         TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+demo         ClusterIP   10.104.65.37   <none>        80/TCP    0s
+kubernetes   ClusterIP   10.96.0.1      <none>        443/TCP   81s
+
+$ kubectl delete pod demo-54659dcccf-76bll
+pod "demo-54659dcccf-76bll" deleted from default namespace
+Attente de la recreation...
+$ kubectl get pods -o wide
+NAME                    READY   STATUS    RESTARTS   AGE   IP           NODE       NOMINATED NODE   READINESS GATES
+demo-54659dcccf-dqh6g   1/1     Running   0          63s   10.244.0.4   minikube   <none>           <none>
+demo-54659dcccf-wrf6h   1/1     Running   0          62s   10.244.0.5   minikube   <none>           <none>
+
+$ kubectl scale deployment demo --replicas=4
+deployment.apps/demo scaled
+$ kubectl get pods
+NAME                    READY   STATUS              RESTARTS   AGE
+demo-54659dcccf-dqh6g   1/1     Running             0          71s
+demo-54659dcccf-schft   0/1     ContainerCreating   0          8s
+demo-54659dcccf-spdz8   0/1     ContainerCreating   0          8s
+demo-54659dcccf-wrf6h   1/1     Running             0          70s
+
+$ kubectl delete deployment demo && kubectl delete service demo
+deployment.apps "demo" deleted from default namespace
+service "demo" deleted from default namespace
