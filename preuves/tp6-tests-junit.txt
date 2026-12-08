@@ -1,0 +1,19 @@
+# Atelier 6 - tests JUnit locaux
+# Commande : mvn -B test -Dtest='!RunCucumberTest'
+# Date : 2026-12-08T10:15:39+00:00
+
+$ java -version
+openjdk version "21.0.13.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)
+
+$ mvn -version
+[1mApache Maven 3.8.7[m
+Maven home: /usr/share/maven
+Java version: 21.0.13.1, vendor: Eclipse Adoptium, runtime: /home/youssef-laayadi/.local/lib/jdk21
+
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.09 s -- in com.universite.gestion.repository.EtudiantRepositoryTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.994 s -- in com.universite.gestion.EtudiantControllerTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.663 s -- in com.universite.gestion.GestionApplicationTests
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

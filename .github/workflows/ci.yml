@@ -1,0 +1,52 @@
+name: CI - Gestion des étudiants
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Tests unitaires et d'intégration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Tests JUnit
+        run: mvn -B test -Dtest='!RunCucumberTest'
+
+  acceptance:
+    name: Tests d'acceptation (API et interface)
+    needs: unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Version de Chrome (diagnostic)
+        run: google-chrome --version
+      - name: Tests Cucumber
+        run: mvn -B test -Dtest=RunCucumberTest
+      - name: Publier le rapport Cucumber
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-cucumber
+          path: target/cucumber-report
+      - name: Publier les rapports JUnit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports-surefire
+          path: target/surefire-reports
