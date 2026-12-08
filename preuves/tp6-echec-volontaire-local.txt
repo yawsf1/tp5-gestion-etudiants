@@ -1,0 +1,29 @@
+# Atelier 6 - verification locale : un scenario Cucumber en echec fait echouer Maven
+# Commande : mvn -B test -Dtest=RunCucumberTest -Dcucumber.filter.tags='@api'
+# Le scenario attend volontairement 299 au lieu de 201.
+
+        org.opentest4j.AssertionFailedError: expected: <299> but was: <201>
+Scénario: Refuser un email déjà utilisé                               # classpath:features/etudiants_api.feature:13
+  ✔ Soit aucun étudiant n'est enregistré                              # com.universite.gestion.cucumber.ApiSteps.aucunEtudiantNEstEnregistre()
+  ✔ Soit l'étudiant "Sara Alaoui" avec l'email "sara@univ.ma" existe  # com.universite.gestion.cucumber.ApiSteps.lEtudiantExiste(java.lang.String,java.lang.String)
+  ✔ Quand j'ajoute l'étudiant "Autre Nom" avec l'email "sara@univ.ma" # com.universite.gestion.cucumber.ApiSteps.jAjouteLEtudiant(java.lang.String,java.lang.String)
+  ✔ Alors la réponse a le code 409                                    # com.universite.gestion.cucumber.ApiSteps.laReponseALeCode(int)
+  ✔ Et le message d'erreur est "Cet email est déjà utilisé"           # com.universite.gestion.cucumber.ApiSteps.leMessageDErreurEst(java.lang.String)
+Scénario: Refuser un étudiant sans nom                          # classpath:features/etudiants_api.feature:19
+  ✔ Soit aucun étudiant n'est enregistré                        # com.universite.gestion.cucumber.ApiSteps.aucunEtudiantNEstEnregistre()
+  ✔ Quand j'ajoute l'étudiant "" avec l'email "anonyme@univ.ma" # com.universite.gestion.cucumber.ApiSteps.jAjouteLEtudiant(java.lang.String,java.lang.String)
+  ✔ Alors la réponse a le code 400                              # com.universite.gestion.cucumber.ApiSteps.laReponseALeCode(int)
+  ✔ Et le message d'erreur est "Le nom est obligatoire"         # com.universite.gestion.cucumber.ApiSteps.leMessageDErreurEst(java.lang.String)
+Plan du Scénario: Refuser un email invalide                       # classpath:features/etudiants_api.feature:30
+  ✔ Soit aucun étudiant n'est enregistré                          # com.universite.gestion.cucumber.ApiSteps.aucunEtudiantNEstEnregistre()
+  ✔ Quand j'ajoute l'étudiant "Karim" avec l'email "pas-un-email" # com.universite.gestion.cucumber.ApiSteps.jAjouteLEtudiant(java.lang.String,java.lang.String)
+  ✔ Alors la réponse a le code 400                                # com.universite.gestion.cucumber.ApiSteps.laReponseALeCode(int)
+Plan du Scénario: Refuser un email invalide                 # classpath:features/etudiants_api.feature:31
+  ✔ Soit aucun étudiant n'est enregistré                    # com.universite.gestion.cucumber.ApiSteps.aucunEtudiantNEstEnregistre()
+  ✔ Quand j'ajoute l'étudiant "Karim" avec l'email "karim@" # com.universite.gestion.cucumber.ApiSteps.jAjouteLEtudiant(java.lang.String,java.lang.String)
+  ✔ Alors la réponse a le code 400                          # com.universite.gestion.cucumber.ApiSteps.laReponseALeCode(int)
+[ERROR] Tests run: 8, Failures: 1, Errors: 0, Skipped: 3, Time elapsed: 22.91 s <<< FAILURE! -- in com.universite.gestion.cucumber.RunCucumberTest
+org.opentest4j.AssertionFailedError: expected: <299> but was: <201>
+[ERROR]   RunCucumberTest.Ajouter un étudiant expected: <299> but was: <201>
+[ERROR] Tests run: 8, Failures: 1, Errors: 0, Skipped: 3
+[INFO] BUILD FAILURE
