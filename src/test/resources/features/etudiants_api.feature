@@ -7,7 +7,7 @@ Fonctionnalité: Gestion des étudiants via l'API
 
   Scénario: Ajouter un étudiant
     Quand j'ajoute l'étudiant "Sara Alaoui" avec l'email "sara@univ.ma"
-    Alors la réponse a le code 201
+    Alors la réponse a le code 299
     Et la liste contient 1 étudiant
 
   Scénario: Refuser un email déjà utilisé
